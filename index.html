@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexCare - Hospital & Queue Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- App Container -->
+<div class="app-container">
+
+        <aside class="sidebar" id="sidebar">
+            
+            <div class="sidebar-brand" style="cursor: pointer;" onclick="document.querySelector('.nav-link[data-view=\'dashboard\']').click();">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-hospital-user"></i>
+                </div>
+                <h2>ApexCare</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item">
+                        <a href="#dashboard" class="nav-link active" data-view="dashboard">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#booking" class="nav-link" data-view="booking">
+                            <i class="fa-solid fa-calendar-check"></i>
+                            <span>Book Appointment</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#token" class="nav-link" data-view="token">
+                            <i class="fa-solid fa-ticket"></i>
+                            <span>Token Management</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#queue" class="nav-link" data-view="queue">
+                            <i class="fa-solid fa-users-viewfinder"></i>
+                            <span>Live Queue</span>
+                            <span class="badge badge-pulse" id="queue-live-badge">Live</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#doctors" class="nav-link" data-view="doctors">
+                            <i class="fa-solid fa-user-doctor"></i>
+                            <span>Doctor Schedule</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#history" class="nav-link" data-view="history">
+                            <i class="fa-solid fa-folder-medical"></i>
+                            <span>Patient History</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#doc-console" class="nav-link" data-view="doc-console">
+                            <i class="fa-solid fa-user-doctor"></i>
+                            <span>Doctor Console</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#developer" class="nav-link" data-view="developer">
+                            <i class="fa-solid fa-user-gear"></i>
+                            <span>Developer Profile</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=100"
+                        alt="Admin Avatar" class="profile-avatar">
+                    <div class="profile-info">
+                        <h4>Dr. Sarah Jenkins</h4>
+                        <p>Chief Admin Office</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- Top Navbar -->
+            <header class="navbar">
+                <div class="navbar-left">
+                    <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                    </button>
+                    <div class="navbar-search">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" placeholder="Global search patients, doctors, tokens..." id="global-search">
+                    </div>
+                </div>
+                <div class="navbar-right">
+                    <div class="datetime-display" id="datetime-display">
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="current-time">12:00:00 PM</span>
+                        <span class="date-divider">|</span>
+                        <span id="current-date">July 2, 2026</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm quick-book-btn" id="quick-book-btn">
+                        <i class="fa-solid fa-plus"></i> Book
+                    </button>
+                    <div class="notification-bell">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="bell-badge">3</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Inner Wrapper (For views) -->
+            <div class="content-body">
+
+                <!-- LOADING ANIMATION CONTAINER -->
+                <div class="loading-overlay" id="loading-overlay">
+                    <div class="spinner"></div>
+                    <p>Updating hospital records...</p>
+                </div>
+
+                <!-- 1. DASHBOARD VIEW -->
+                <section id="dashboard" class="view-section active">
+                    <div class="welcome-banner">
+                        <div class="welcome-text">
+                            <h1>Welcome back, <span class="text-highlight">Dr. Dhiri Ranjan Pradhan</span>!</h1>
+                            <p>Here's a quick overview of your healthcare facility activities today.</p>
+                        </div>
+                        <div class="welcome-stats">
+                            <span class="live-status-pill"><span class="pulse-dot"></span> System Live</span>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Cards Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon icon-blue">
+                                <i class="fa-solid fa-hospital-user"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3 id="stat-total-patients">0</h3>
+                                <p>Total Patients</p>
+                            </div>
+                            <div class="stat-trend trend-up">
+                                <i class="fa-solid fa-arrow-trend-up"></i> +12%
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon icon-green">
+                                <i class="fa-solid fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3 id="stat-today-appointments">0</h3>
+                                <p>Today's Bookings</p>
+                            </div>
+                            <div class="stat-trend trend-up">
+                                <i class="fa-solid fa-arrow-trend-up"></i> +8%
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon icon-orange">
+                                <i class="fa-solid fa-hourglass-half"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3 id="stat-waiting-patients">0</h3>
+                                <p>Waiting Patients</p>
+                            </div>
+                            <div class="stat-trend trend-down">
+                                <i class="fa-solid fa-arrow-trend-down"></i> -4%
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon icon-purple">
+                                <i class="fa-solid fa-user-doctor"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3 id="stat-available-doctors">0</h3>
+                                <p>Doctors Available</p>
+                            </div>
+                            <div class="stat-trend text-muted">
+                                Active
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Dashboard Actions & Overview -->
+                    <div class="dashboard-layout">
+                        <!-- Left Panel: Recent Activity -->
+                        <div class="card dashboard-activity">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-list-check"></i> Recent Activity Log</h3>
+                                <button class="btn-text" id="clear-activity-log">Clear Log</button>
+                            </div>
+                            <div class="card-body">
+                                <div class="activity-timeline" id="dashboard-activities">
+                                    <!-- Activity logs injected by JS -->
+                                    <div class="timeline-empty">No activity recorded today yet.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Quick Actions & Queue Health -->
+                        <div class="card dashboard-actions">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-bolt"></i> Quick Desk Actions</h3>
+                            </div>
+                            <div class="card-body action-buttons-grid">
+                                <button class="btn btn-outline nav-shortcut" data-target="booking">
+                                    <i class="fa-solid fa-plus"></i> Register Patient
+                                </button>
+                                <button class="btn btn-outline nav-shortcut" data-target="token">
+                                    <i class="fa-solid fa-ticket"></i> Issue Token
+                                </button>
+                                <button class="btn btn-outline nav-shortcut" data-target="queue">
+                                    <i class="fa-solid fa-play"></i> Start Queue
+                                </button>
+                                <button class="btn btn-outline nav-shortcut" data-target="doctors">
+                                    <i class="fa-solid fa-user-doctor"></i> Check Schedules
+                                </button>
+                            </div>
+
+                            <!-- Queue health indicator -->
+                            <div class="queue-health-indicator">
+                                <div class="health-header">
+                                    <span>Average Patient Wait Time</span>
+                                    <span class="health-val" id="avg-wait-time-indicator">12 Mins</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar" id="wait-time-progress" style="width: 30%;"></div>
+                                </div>
+                                <p class="helper-text"><i class="fa-solid fa-circle-info"></i> Queue performance is
+                                    optimal.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. APPOINTMENT BOOKING VIEW -->
+                <section id="booking" class="view-section">
+                    <div class="page-title-area">
+                        <h2>Self-Service Kiosk Terminal</h2>
+                        <p>Register, search, schedule appointments, and print slips using the interactive ATM console.
+                        </p>
+                    </div>
+
+                    <div class="kiosk-wrapper">
+                        <!-- Physical ATM Terminal Body -->
+                        <div class="kiosk-terminal">
+
+                            <!-- ATM Top LED Bezel Header -->
+                            <div class="kiosk-terminal-header">
+                                <div class="kiosk-led-logo">
+                                    <i class="fa-solid fa-hospital-user"></i> APEXCARE SELF-SERVICE KIOSK
+                                </div>
+                                <div class="kiosk-lang-selector" id="kiosk-lang-selector">
+                                    <button class="lang-btn active" data-lang="en">EN</button>
+                                    <button class="lang-btn" data-lang="hi">हिंदी</button>
+                                    <button class="lang-btn" data-lang="gu">ગુજરાતી</button>
+                                    <button class="lang-btn" data-lang="ne">नेपाली</button>
+                                </div>
+                                <div class="kiosk-status-led">
+                                    <span class="led-dot green"></span> ONLINE
+                                </div>
+                            </div>
+
+                            <!-- ATM Inner Screen Bezel -->
+                            <div class="kiosk-screen-bezel">
+                                <div class="kiosk-screen" id="kiosk-screen-display">
+                                    <!-- Screen Header -->
+                                    <div class="kiosk-screen-header">
+                                        <span class="kiosk-step-indicator" id="kiosk-step-label">WELCOME</span>
+                                        <span class="kiosk-clock" id="kiosk-screen-clock">12:00 PM</span>
+                                    </div>
+
+                                    <!-- Dynamic Screen Content Areas -->
+                                    <div class="kiosk-screen-content" id="kiosk-screen-body">
+
+                                        <!-- SCREEN 1: WELCOME MENU (Default) -->
+                                        <div class="kiosk-panel active" id="kiosk-panel-welcome">
+                                            <div class="kiosk-welcome-msg">
+                                                <h3>Welcome to ApexCare Health Kiosk</h3>
+                                                <p>Please select an option below to begin your consultation request.</p>
+                                            </div>
+                                            <div class="kiosk-touch-grid">
+                                                <button class="kiosk-tile-btn" id="kiosk-btn-new-reg">
+                                                    <div class="tile-icon"><i class="fa-solid fa-user-plus"></i></div>
+                                                    <div class="tile-title">New Registration</div>
+                                                    <div class="tile-desc">Register a new patient and book</div>
+                                                </button>
+                                                <button class="kiosk-tile-btn" id="kiosk-btn-exist-login">
+                                                    <div class="tile-icon"><i class="fa-solid fa-address-book"></i>
+                                                    </div>
+                                                    <div class="tile-title">Existing Patient Login</div>
+                                                    <div class="tile-desc">Log in using Patient ID or Mobile</div>
+                                                </button>
+                                                <button class="kiosk-tile-btn" id="kiosk-btn-manage-booking">
+                                                    <div class="tile-icon"><i class="fa-solid fa-pen-to-square"></i>
+                                                    </div>
+                                                    <div class="tile-title">Manage / Edit Booking</div>
+                                                    <div class="tile-desc">Modify appointment details</div>
+                                                </button>
+                                                <button class="kiosk-tile-btn" id="kiosk-btn-queue-status">
+                                                    <div class="tile-icon"><i class="fa-solid fa-users-rectangle"></i>
+                                                    </div>
+                                                    <div class="tile-title">Queue Status</div>
+                                                    <div class="tile-desc">Check active waiting lists</div>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- SCREEN 2: PATIENT SEARCH (EXISTING/EDIT) -->
+                                        <div class="kiosk-panel" id="kiosk-panel-search">
+                                            <div class="kiosk-panel-header">
+                                                <h4>Enter Case File Details</h4>
+                                                <p>Lookup patient profile by Patient ID, Name, or 10-digit Mobile.</p>
+                                            </div>
+                                            <div class="kiosk-search-block">
+                                                <div class="input-with-btn">
+                                                    <input type="text" id="kiosk-search-input"
+                                                        placeholder="Type name, ID (e.g. PAT-1001), or mobile..."
+                                                        class="form-control">
+                                                    <button class="btn btn-primary"
+                                                        id="kiosk-btn-search-trigger">Search</button>
+                                                </div>
+                                                <div id="kiosk-search-results-list"
+                                                    class="search-results-list kiosk-results-list">
+                                                    <!-- Dynamic options -->
+                                                </div>
+                                            </div>
+                                            <!-- Interactive keypad for search ID -->
+                                            <div class="kiosk-keypad">
+                                                <button class="keypad-btn">1</button>
+                                                <button class="keypad-btn">2</button>
+                                                <button class="keypad-btn">3</button>
+                                                <button class="keypad-btn">4</button>
+                                                <button class="keypad-btn">5</button>
+                                                <button class="keypad-btn">6</button>
+                                                <button class="keypad-btn">7</button>
+                                                <button class="keypad-btn">8</button>
+                                                <button class="keypad-btn">9</button>
+                                                <button class="keypad-btn btn-danger"
+                                                    id="kiosk-keypad-clear">Clear</button>
+                                                <button class="keypad-btn">0</button>
+                                                <button class="keypad-btn btn-success" id="kiosk-keypad-backspace"><i
+                                                        class="fa-solid fa-backspace"></i></button>
+                                            </div>
+                                            <div class="kiosk-actions-row">
+                                                <button class="btn btn-outline" id="kiosk-search-cancel-btn"><i
+                                                        class="fa-solid fa-arrow-left"></i> Cancel</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- SCREEN 3: PATIENT REGISTRATION FORM -->
+                                        <div class="kiosk-panel" id="kiosk-panel-patient-form">
+                                            <div class="kiosk-panel-header">
+                                                <h4 id="kiosk-form-label">Patient Demographics</h4>
+                                                <p>Complete all required hospital registry details.</p>
+                                            </div>
+                                            <form id="kiosk-patient-details-form" onsubmit="return false;" novalidate>
+                                                <div class="form-grid">
+                                                    <div class="form-group">
+                                                        <label>Patient ID</label>
+                                                        <input type="text" id="kiosk-reg-id" class="form-control"
+                                                            readonly value="PAT-NEW">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Full Name <span class="required">*</span></label>
+                                                        <input type="text" id="kiosk-reg-name" class="form-control"
+                                                            placeholder="Enter patient name" required>
+                                                        <div class="invalid-feedback">Full Name is required (min 3
+                                                            chars).</div>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Mobile Number <span class="required">*</span></label>
+                                                        <input type="tel" id="kiosk-reg-mobile" class="form-control"
+                                                            placeholder="10-digit number" required>
+                                                        <div class="invalid-feedback">10-digit Mobile is required.</div>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Age <span class="required">*</span></label>
+                                                        <input type="number" id="kiosk-reg-age" class="form-control"
+                                                            placeholder="Age in years" min="0" max="120" required>
+                                                        <div class="invalid-feedback">Valid Age is required (1-120).
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Gender <span class="required">*</span></label>
+                                                        <select id="kiosk-reg-gender" class="form-control" required>
+                                                            <option value="" disabled selected>Select Gender</option>
+                                                            <option value="Male">Male</option>
+                                                            <option value="Female">Female</option>
+                                                            <option value="Other">Other</option>
+                                                        </select>
+                                                        <div class="invalid-feedback">Gender selection is required.
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group triage-checkbox-group" style="grid-column: span 2; margin-top: 10px;">
+                                                        <label class="checkbox-container text-danger" style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
+                                                            <input type="checkbox" id="kiosk-triage-emergency">
+                                                            <span class="checkmark red-checkmark"></span>
+                                                            <i class="fa-solid fa-triangle-exclamation"></i> Critical Condition / Medical Emergency (Heart Attack, Severe Distress)
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="kiosk-actions-row">
+                                                    <button class="btn btn-outline" id="kiosk-btn-form-cancel"><i
+                                                            class="fa-solid fa-arrow-left"></i> Cancel</button>
+                                                    <button class="btn btn-primary" id="kiosk-btn-form-next">Next Step
+                                                        <i class="fa-solid fa-arrow-right"></i></button>
+                                                </div>
+                                            </form>
+                                        </div>
+
+                                        <!-- SCREEN 4: DEPARTMENT SELECTION -->
+                                        <div class="kiosk-panel" id="kiosk-panel-dept-select">
+                                            <div class="kiosk-panel-header">
+                                                <h4>Select Specialty Department</h4>
+                                                <p>Choose clinical specialization for appointment request.</p>
+                                            </div>
+                                            <div class="kiosk-grid-menu" id="kiosk-dept-buttons">
+                                                <!-- Populated dynamically -->
+                                            </div>
+                                            <div class="kiosk-actions-row">
+                                                <button class="btn btn-outline" id="kiosk-btn-dept-back"><i
+                                                        class="fa-solid fa-arrow-left"></i> Back</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- SCREEN 5: DOCTOR & SLOT SELECTION -->
+                                        <div class="kiosk-panel" id="kiosk-panel-doc-select">
+                                            <div class="kiosk-panel-header">
+                                                <h4>Select Medical Practitioner & Shift Slot</h4>
+                                                <p>Choose doctor profile and available appointment schedule.</p>
+                                            </div>
+
+                                            <div class="kiosk-split-select">
+                                                <!-- Doctor list -->
+                                                <div class="kiosk-select-sub-panel">
+                                                    <h5>Available Doctors</h5>
+                                                    <div class="kiosk-list-items" id="kiosk-doc-list">
+                                                        <!-- Injected -->
+                                                    </div>
+                                                </div>
+                                                <!-- Slots list -->
+                                                <div class="kiosk-select-sub-panel">
+                                                    <h5>Available Time Slots</h5>
+                                                    <div class="kiosk-grid-slots" id="kiosk-slot-list">
+                                                        <!-- Injected -->
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="kiosk-date-picker-row">
+                                                <label for="kiosk-booking-date">Consultation Date:</label>
+                                                <input type="date" id="kiosk-booking-date" class="form-control"
+                                                    style="max-width: 200px;">
+                                            </div>
+
+                                            <div class="kiosk-actions-row">
+                                                <button class="btn btn-outline" id="kiosk-btn-doc-back"><i
+                                                        class="fa-solid fa-arrow-left"></i> Back</button>
+                                                <button class="btn btn-primary" id="kiosk-btn-doc-next">Review Receipt
+                                                    <i class="fa-solid fa-arrow-right"></i></button>
+                                            </div>
+                                        </div>
+
+                                        <!-- SCREEN 6: CONFIRM & RECEIPT PREVIEW (ATM STYLE) -->
+                                        <div class="kiosk-panel" id="kiosk-panel-confirm">
+                                            <div class="kiosk-panel-header">
+                                                <h4>Transaction Review</h4>
+                                                <p>Verify your details. Press "Edit Info" to modify or "Confirm" to
+                                                    print token slip.</p>
+                                            </div>
+
+                                            <div class="kiosk-receipt-preview">
+                                                <div class="receipt-header">
+                                                    <h5>APEXCARE OUTPATIENT TICKET</h5>
+                                                    <div class="kiosk-confirm-triage-banner hidden" id="kiosk-confirm-triage-banner" style="background-color: #FEF2F2; border-left: 4px solid var(--danger); padding: 8px; font-size: 0.7rem; color: #B91C1C; font-weight: 700; margin-top: 8px; border-radius: 4px; display: flex; align-items: center; gap: 6px;">
+                                                        <i class="fa-solid fa-triangle-exclamation"></i> PRIORITY ROUTING: EMERGENCY SEVERITY
+                                                    </div>
+                                                    <div class="receipt-divider"></div>
+                                                </div>
+                                                <div class="receipt-details-list">
+                                                    <div class="receipt-row">
+                                                        <span class="lbl">Patient Name:</span>
+                                                        <span class="val" id="kiosk-conf-name">--</span>
+                                                    </div>
+                                                    <div class="receipt-row">
+                                                        <span class="lbl">Patient ID:</span>
+                                                        <span class="val" id="kiosk-conf-id">--</span>
+                                                    </div>
+                                                    <div class="receipt-row">
+                                                        <span class="lbl">Age / Gender:</span>
+                                                        <span class="val" id="kiosk-conf-demographics">--</span>
+                                                    </div>
+                                                    <div class="receipt-row">
+                                                        <span class="lbl">Mobile Number:</span>
+                                                        <span class="val" id="kiosk-conf-mobile">--</span>
+                                                    </div>
+                                                    <div class="receipt-divider"></div>
+                                                    <div class="receipt-row">
+                                                        <span class="lbl">Department:</span>
+                                                        <span class="val" id="kiosk-conf-dept">--</span>
+                                                    </div>
+                                                    <div class="receipt-row">
+                                                        <span class="lbl">Consultant Doctor:</span>
+                                                        <span class="val text-primary" id="kiosk-conf-doctor">--</span>
+                                                    </div>
+                                                    <div class="receipt-row">
+                                                        <span class="lbl">Date & Time:</span>
+                                                        <span class="val text-success"
+                                                            id="kiosk-conf-datetime">--</span>
+                                                    </div>
+                                                </div>
+                                                <div class="receipt-divider"></div>
+                                                <div class="whatsapp-alert-check">
+                                                    <label class="checkbox-container">
+                                                        <input type="checkbox" id="kiosk-whatsapp-alerts" checked>
+                                                        <span class="checkmark"></span>
+                                                        Send Slip via WhatsApp Alert
+                                                    </label>
+                                                </div>
+                                            </div>
+
+                                            <div class="kiosk-actions-row">
+                                                <button class="btn btn-outline text-danger"
+                                                    id="kiosk-btn-confirm-cancel"><i class="fa-solid fa-xmark"></i>
+                                                    Cancel</button>
+                                                <div class="btn-group">
+                                                    <button class="btn btn-outline" id="kiosk-btn-confirm-edit"><i
+                                                            class="fa-solid fa-pen"></i> Edit Info</button>
+                                                    <button class="btn btn-primary" id="kiosk-btn-confirm-submit"><i
+                                                            class="fa-solid fa-check-double"></i> Confirm &
+                                                        Print</button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- SCREEN 7: TRANSACTION PROCESSING -->
+                                        <div class="kiosk-panel text-center" id="kiosk-panel-processing">
+                                            <div class="kiosk-processing-spinner" style="padding: 40px 0;">
+                                                <i class="fa-solid fa-spinner fa-spin large-icon text-primary"
+                                                    style="font-size: 3rem;"></i>
+                                            </div>
+                                            <h3>Processing Request...</h3>
+                                            <p>Registering details and preparing clinical queue token.</p>
+                                        </div>
+
+                                        <!-- SCREEN 8: TICKET PRINTING / SUCCESS -->
+                                        <div class="kiosk-panel text-center" id="kiosk-panel-printing">
+                                            <div class="kiosk-printing-icon" style="padding: 20px 0;">
+                                                <i class="fa-solid fa-print large-icon text-success printing-wiggle"
+                                                    style="font-size: 3.5rem;"></i>
+                                            </div>
+                                            <h3>Printing Receipt Slip...</h3>
+                                            <p>Please take your token slip from the receipt dispenser slot below.</p>
+                                            <div class="kiosk-token-display-badge" id="kiosk-printed-token"
+                                                style="font-size: 2.2rem; font-weight: 800; color: var(--primary); margin: 15px 0;">
+                                                GEN-001</div>
+                                            <button class="btn btn-primary" id="kiosk-btn-printing-finish"
+                                                style="margin-top: 10px;">Finish Transaction</button>
+                                        </div>
+
+                                        <!-- SCREEN 9: QUEUE STATUS SCREEN -->
+                                        <div class="kiosk-panel" id="kiosk-panel-queue-view">
+                                            <div class="kiosk-panel-header">
+                                                <h4>Live Clinic Queue Status</h4>
+                                                <p>View current waiting status across departments.</p>
+                                            </div>
+                                            <div class="table-responsive" style="max-height: 250px;">
+                                                <table class="data-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Department</th>
+                                                            <th>Serving</th>
+                                                            <th>Waiting Count</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="kiosk-queue-body">
+                                                        <!-- Dynamic list -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div class="kiosk-actions-row" style="margin-top: 15px;">
+                                                <button class="btn btn-outline" id="kiosk-queue-back-btn"><i
+                                                        class="fa-solid fa-arrow-left"></i> Back to Menu</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- SCREEN 10: MANAGE BOOKING / EDIT SELECTION -->
+                                        <div class="kiosk-panel" id="kiosk-panel-manage">
+                                            <div class="kiosk-panel-header">
+                                                <h4>Manage Existing Booking</h4>
+                                                <p>Select appointment to edit schedule or cancel booking.</p>
+                                            </div>
+                                            <div class="kiosk-list-items" id="kiosk-manage-list"
+                                                style="max-height: 220px; overflow-y: auto;">
+                                                <!-- Populated by JS -->
+                                            </div>
+                                            <div class="kiosk-actions-row" style="margin-top: 15px;">
+                                                <button class="btn btn-outline" id="kiosk-manage-back-btn"><i
+                                                        class="fa-solid fa-arrow-left"></i> Back</button>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ATM Kiosk Physical Hardware Controls Section -->
+                            <div class="kiosk-hardware-deck">
+                                <div class="hardware-slot card-slot">
+                                    <div class="slot-label">INSERT INSURANCE / IDENTITY CARD</div>
+                                    <div class="slot-opening"><span class="card-entry-led"></span></div>
+                                </div>
+                                <div class="hardware-slot printer-slot">
+                                    <div class="slot-label">TAKE SLIP / RECEIPT DISPENSER</div>
+                                    <div class="slot-opening" id="kiosk-printer-dispenser">
+                                        <!-- Paper receipt will slide out of this during printing -->
+                                        <div class="printed-paper-receipt" id="kiosk-paper-receipt">
+                                            <div class="receipt-glow-text">ApexCare</div>
+                                            <div class="receipt-glow-num" id="kiosk-paper-token-val">CAR-001</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. TOKEN MANAGEMENT VIEW -->
+                <section id="token" class="view-section">
+                    <div class="page-title-area">
+                        <h2>Token Desk & Registration</h2>
+                        <p>Generate, query, and print department-specific patient tokens.</p>
+                    </div>
+
+                    <div class="token-layout">
+                        <!-- Left Panel: Issue Quick Token -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-receipt"></i> Generate Fast Token</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-desc-text">Select an active patient to generate a queue token for today's
+                                    appointment. Department-wise queue numbers are generated automatically.</p>
+
+                                <div class="form-group">
+                                    <label for="token-select-appointment">Select Today's Appointment</label>
+                                    <select id="token-select-appointment" class="form-control">
+                                        <option value="" disabled selected>Choose Appointment...</option>
+                                        <!-- Populated via JS -->
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary btn-full" id="btn-generate-token">
+                                    <i class="fa-solid fa-plus"></i> Generate Automatic Token
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Token Status Board -->
+                        <div class="card card-status">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-hospital"></i> Department Token Overview</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="department-token-grid" id="dept-token-grid">
+                                    <!-- Injected dynamically by JS -->
+                                    <div class="dept-token-card">
+                                        <div class="dept-title">General Medicine</div>
+                                        <div class="dept-number" id="dept-val-GM">--</div>
+                                        <div class="dept-status">Active: <span id="dept-active-GM">0</span></div>
+                                    </div>
+                                    <div class="dept-token-card">
+                                        <div class="dept-title">Cardiology</div>
+                                        <div class="dept-number" id="dept-val-CARD">--</div>
+                                        <div class="dept-status">Active: <span id="dept-active-CARD">0</span></div>
+                                    </div>
+                                    <div class="dept-token-card">
+                                        <div class="dept-title">Pediatrics</div>
+                                        <div class="dept-number" id="dept-val-PEDS">--</div>
+                                        <div class="dept-status">Active: <span id="dept-active-PEDS">0</span></div>
+                                    </div>
+                                    <div class="dept-token-card">
+                                        <div class="dept-title">Orthopedics</div>
+                                        <div class="dept-number" id="dept-val-ORTHO">--</div>
+                                        <div class="dept-status">Active: <span id="dept-active-ORTHO">0</span></div>
+                                    </div>
+                                    <div class="dept-token-card">
+                                        <div class="dept-title">Dermatology</div>
+                                        <div class="dept-number" id="dept-val-DERM">--</div>
+                                        <div class="dept-status">Active: <span id="dept-active-DERM">0</span></div>
+                                    </div>
+                                    <div class="dept-token-card">
+                                        <div class="dept-title">Neurology</div>
+                                        <div class="dept-number" id="dept-val-NEUR">--</div>
+                                        <div class="dept-status">Active: <span id="dept-active-NEUR">0</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Token Active Listing -->
+                    <div class="card token-list-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-list-ol"></i> Issued Tokens Today</h3>
+                            <div class="table-actions">
+                                <input type="text" id="token-list-search" class="table-search"
+                                    placeholder="Filter by patient name...">
+                            </div>
+                        </div>
+                        <div class="card-body table-responsive">
+                            <table class="data-table" id="token-table">
+                                <thead>
+                                    <tr>
+                                        <th>Token No</th>
+                                        <th>Patient ID</th>
+                                        <th>Patient Name</th>
+                                        <th>Department</th>
+                                        <th>Doctor</th>
+                                        <th>Status</th>
+                                        <th>Est. Waiting Time</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="token-table-body">
+                                    <!-- Injected via JS -->
+                                    <tr>
+                                        <td colspan="8" class="text-center">No tokens generated today.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. LIVE QUEUE VIEW -->
+                <section id="queue" class="view-section">
+                    <div class="page-title-area flex-between">
+                        <div>
+                            <h2>Live Clinic Queue Board</h2>
+                            <p>Real-time outpatient queue status, active treatment status, and flow control.</p>
+                        </div>
+                        <div class="queue-controls">
+                            <!-- Toggle simulation switch -->
+                            <div class="toggle-container">
+                                <span class="toggle-label">Auto Simulation:</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="queue-simulation-toggle" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            <button class="btn btn-success" id="btn-next-patient">
+                                <i class="fa-solid fa-forward-step"></i> Next Patient
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Queue Progress Section -->
+                    <div class="queue-progress-wrapper card">
+                        <div class="progress-details">
+                            <span>Hospital Queue Load Capacity</span>
+                            <span id="queue-percentage-text">0% (0 Waiting)</span>
+                        </div>
+                        <div class="progress-bar-container large">
+                            <div class="progress-bar progress-bar-striped" id="queue-progress-bar" style="width: 0%;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Queue Panel Grid -->
+                    <div class="queue-grid">
+
+                        <!-- Panel 1: Currently Serving -->
+                        <div class="card serving-now-card">
+                            <div class="card-header header-highlight">
+                                <h3><span class="live-dot"></span> CURRENTLY SERVING</h3>
+                            </div>
+                            <div class="card-body display-serving">
+                                <div id="serving-patient-container">
+                                    <div class="serving-token-number" id="serving-token-num">--</div>
+                                    <div class="serving-name" id="serving-patient-name">No Active Patient</div>
+                                    <div class="serving-details">
+                                        <span class="detail-tag" id="serving-dept"><i
+                                                class="fa-solid fa-clinic-medical"></i> --</span>
+                                        <span class="detail-tag" id="serving-doctor"><i
+                                                class="fa-solid fa-user-doctor"></i> --</span>
+                                    </div>
+                                    <div class="serving-room">Exam Room #4</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 2: Next Five Tokens -->
+                        <div class="card next-up-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-list-ol"></i> Next Up (Next 5 in Queue)</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="next-five-list" id="queue-next-five">
+                                    <!-- Injected via JS -->
+                                    <div class="empty-list-msg">No patients in queue line.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Queue Lists Split -->
+                    <div class="queue-detail-lists">
+                        <!-- Left Tab: Patients waiting -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-hourglass-half"></i> Waiting Patients List</h3>
+                                <span class="badge" id="badge-waiting-count">0 Patients</span>
+                            </div>
+                            <div class="card-body table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Token</th>
+                                            <th>Patient Name</th>
+                                            <th>Department</th>
+                                            <th>Wait Time</th>
+                                            <th>Priority</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="queue-waiting-body">
+                                        <!-- Injected via JS -->
+                                        <tr>
+                                            <td colspan="6" class="text-center">No patients waiting.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Right Tab: Completed list -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-circle-check"></i> Completed Tokens Today</h3>
+                                <span class="badge badge-success" id="badge-completed-count">0 Done</span>
+                            </div>
+                            <div class="card-body table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Token</th>
+                                            <th>Patient Name</th>
+                                            <th>Department</th>
+                                            <th>Doctor</th>
+                                            <th>Completed At</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="queue-completed-body">
+                                        <!-- Injected via JS -->
+                                        <tr>
+                                            <td colspan="5" class="text-center">No completed tokens yet.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. DOCTOR SCHEDULE VIEW -->
+                <section id="doctors" class="view-section">
+                    <div class="page-title-area">
+                        <h2>Medical Practitioner Directory & Schedules</h2>
+                        <p>Search doctors, filter availability, and view specialty department shifts.</p>
+                    </div>
+
+                    <!-- Doctors Filters Board -->
+                    <div class="filters-card card">
+                        <div class="filters-layout">
+                            <div class="filter-search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="doctor-search"
+                                    placeholder="Search doctor by name, credentials...">
+                            </div>
+                            <div class="filter-buttons" id="doctor-dept-filters">
+                                <button class="btn btn-filter active" data-dept="all">All Specialties</button>
+                                <button class="btn btn-filter" data-dept="General Medicine">General Medicine</button>
+                                <button class="btn btn-filter" data-dept="Cardiology">Cardiology</button>
+                                <button class="btn btn-filter" data-dept="Pediatrics">Pediatrics</button>
+                                <button class="btn btn-filter" data-dept="Orthopedics">Orthopedics</button>
+                                <button class="btn btn-filter" data-dept="Dermatology">Dermatology</button>
+                                <button class="btn btn-filter" data-dept="Neurology">Neurology</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Doctor Grid -->
+                    <div class="doctor-cards-grid" id="doctor-grid-container">
+                        <!-- Injected via JS -->
+                    </div>
+                </section>
+
+                <!-- 6. PATIENT HISTORY VIEW -->
+                <section id="history" class="view-section">
+                    <div class="page-title-area">
+                        <h2>Comprehensive Patient History & Electronic Records</h2>
+                        <p>Search patient case files, view previous treatments, prescriptions, and diagnosis reports.
+                        </p>
+                    </div>
+
+                    <!-- Patient Record Lookup -->
+                    <div class="card patient-search-card">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-folder-open"></i> EMR Case Search</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="patient-lookup-grid">
+                                <div class="form-group">
+                                    <label for="history-search-input">Search Identifier</label>
+                                    <div class="input-with-btn">
+                                        <input type="text" id="history-search-input"
+                                            placeholder="Type Patient ID (e.g. PAT-1001), Name, or Mobile Number...">
+                                        <button class="btn btn-primary" id="btn-history-search">
+                                            <i class="fa-solid fa-search"></i> Open Records
+                                        </button>
+                                    </div>
+                                    <small class="helper-text">Lookup patient electronic charts instantly.</small>
+                                </div>
+                            </div>
+                            <div id="history-search-results" class="search-results-list history-list-results">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Patient Case Dashboard (Hidden until patient selected) -->
+                    <div class="patient-history-dashboard hidden" id="patient-history-dashboard">
+                        <div class="patient-history-grid-split">
+                            <!-- Left: Patient Info Card -->
+                            <div class="card patient-demographic-card">
+                                <div class="card-body text-center">
+                                    <div class="patient-avatar-large">
+                                        <i class="fa-solid fa-hospital-user"></i>
+                                    </div>
+                                    <h3 id="hist-patient-name">Patient Name</h3>
+                                    <div class="hist-id-badge" id="hist-patient-id">PAT-1000</div>
+
+                                    <hr class="card-divider">
+
+                                    <div class="demographics-list">
+                                        <div class="demographic-row">
+                                            <span class="label">Age:</span>
+                                            <span class="value" id="hist-patient-age">--</span>
+                                        </div>
+                                        <div class="demographic-row">
+                                            <span class="label">Gender:</span>
+                                            <span class="value" id="hist-patient-gender">--</span>
+                                        </div>
+                                        <div class="demographic-row">
+                                            <span class="label">Mobile:</span>
+                                            <span class="value" id="hist-patient-mobile">--</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Case Timeline & Records -->
+                            <div class="card patient-timeline-card">
+                                <div class="card-header flex-between">
+                                    <h3><i class="fa-solid fa-clock-rotate-left"></i> Medical History Timeline</h3>
+                                    <button class="btn btn-primary btn-sm" id="btn-add-record">
+                                        <i class="fa-solid fa-file-medical"></i> Add Diagnosis Entry
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="vertical-timeline" id="patient-visit-timeline">
+                                        <!-- Dynamic Timeline Logs injected by JS -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Search prompt shown when dashboard is hidden -->
+                    <div class="card timeline-empty-prompt" id="history-placeholder-prompt">
+                        <i class="fa-solid fa-folder-open large-icon"></i>
+                        <h3>No Patient Selected</h3>
+                        <p>Use the search lookup box above to query patient profiles and load their treatment timelines.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- 7. DOCTOR CONSULTATION ROOM CONSOLE -->
+                <section id="doc-console" class="view-section">
+                    <div class="page-title-area flex-between">
+                        <div>
+                            <h2>Doctor Room Consultation Console</h2>
+                            <p>Call queue patients, log diagnoses, prescribe drugs, and print billing invoices.</p>
+                        </div>
+                        <div class="doctor-active-selector">
+                            <label for="doc-console-active-doctor">Logged In Practitioner:</label>
+                            <select id="doc-console-active-doctor" class="form-control" style="width: 220px; display: inline-block; vertical-align: middle; margin-left: 10px;">
+                                <!-- Will be loaded with doctors dynamically -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="doc-console-grid" style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 30px; margin-top: 20px; align-items: start;">
+                        <!-- Left Panel: Exam Room & Operations -->
+                        <div class="card active-exam-card">
+                            <div class="card-header flex-between">
+                                <h3><i class="fa-solid fa-stethoscope"></i> Current Patient in Exam Room</h3>
+                                <span class="badge badge-pulse" id="doc-active-status" style="background-color: var(--primary-light); color: var(--primary);">Consultation Active</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="exam-patient-details-panel text-center" id="exam-patient-empty" style="padding: 40px 0;">
+                                    <i class="fa-solid fa-user-doctor large-icon text-muted" style="font-size: 3rem; margin-bottom: 12px;"></i>
+                                    <h4>No Active Patient Called</h4>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0;">Select a practitioner profile and click **"Call Next Patient"** below to route the queue.</p>
+                                </div>
+
+                                <div class="exam-patient-details-panel hidden" id="exam-patient-active">
+                                    <div class="exam-triage-badge red-badge" id="exam-patient-triage" style="background-color: #FEF2F2; color: #B91C1C; font-size: 0.68rem; font-weight: 700; padding: 4px 10px; border-radius: 12px; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; border: 1px solid #FCA5A5;">
+                                        <i class="fa-solid fa-triangle-exclamation"></i> EMERGENCY PRIORITY
+                                    </div>
+                                    <h3 id="exam-patient-name-val" style="font-size: 1.4rem; color: var(--dark-blue); font-weight: 700;">Jane Doe</h3>
+                                    <div class="hist-id-badge" id="exam-patient-token-val" style="margin: 6px 0 15px 0;">CAR-002</div>
+                                    
+                                    <div class="exam-meta-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; font-size: 0.82rem; background: #F8FAFC; padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
+                                        <div><strong>ID Code:</strong> <span id="exam-patient-id-val">PAT-1002</span></div>
+                                        <div><strong>Age/Gender:</strong> <span id="exam-patient-age-gender-val">32 / Female</span></div>
+                                        <div style="grid-column: span 2;"><strong>Phone Number:</strong> <span id="exam-patient-phone-val">9876543210</span></div>
+                                    </div>
+                                </div>
+
+                                <hr class="card-divider" style="margin: 20px 0;">
+
+                                <div class="doc-actions-row" style="display: flex; gap: 12px;">
+                                    <button class="btn btn-primary btn-full" id="btn-doc-call-next" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                        <i class="fa-solid fa-bullhorn"></i> Call Next Patient
+                                    </button>
+                                    <button class="btn btn-outline text-danger" id="btn-doc-skip" style="border-color: #FCA5A5;">
+                                        <i class="fa-solid fa-forward"></i> Skip
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Diagnosis & Prescriptions -->
+                        <div class="card diagnosis-entry-card" id="diagnosis-entry-card" style="opacity: 0.65; pointer-events: none; transition: opacity 0.3s;">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-file-prescription"></i> Diagnose & Prescribe Findings</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="doc-prescription-form" onsubmit="return false;" novalidate>
+                                    <div class="form-group">
+                                        <label for="doc-diag-notes">Diagnosis Findings <span class="required">*</span></label>
+                                        <textarea id="doc-diag-notes" class="form-control" rows="3" placeholder="e.g. Hypertension, Viral Fever, Acute Bronchitis" required></textarea>
+                                        <div class="invalid-feedback">Diagnosis notes are required.</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="doc-presc-meds">Prescribed Medications <span class="required">*</span></label>
+                                        <input type="text" id="doc-presc-meds" class="form-control" placeholder="e.g. Paracetamol 500mg (1-0-1), Cetirizine 10mg (0-0-1)" required>
+                                        <div class="invalid-feedback">Prescribed medicines are required.</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="doc-presc-reports">Recommended Laboratory / Radiology Tests</label>
+                                        <input type="text" id="doc-presc-reports" class="form-control" placeholder="e.g. CBC Blood Count, Chest X-Ray (Optional)">
+                                    </div>
+
+                                    <div class="form-actions" style="margin-top: 20px;">
+                                        <button type="submit" class="btn btn-success btn-full" id="btn-doc-save-visit" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                            <i class="fa-solid fa-file-invoice-dollar"></i> Complete Visit & Invoicing
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Waitlist for logged-in Doctor -->
+                    <div class="card doc-waitlist-card mt-30" style="margin-top: 30px;">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-list-ol"></i> Practitioner Examination Waitlist Queue</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Token No</th>
+                                            <th>Patient Name</th>
+                                            <th>ID Code</th>
+                                            <th>Triage Status</th>
+                                            <th>Estimated Wait</th>
+                                            <th>Check-In time</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="doc-room-waitlist-body">
+                                        <!-- Dynamic rows for active doctor's waiting list -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. DEVELOPER PROFILE & FEEDBACK VIEW -->
+                <section id="developer" class="view-section">
+                    <div class="page-title-area">
+                        <h2>Developer & Software Profile</h2>
+                        <p>Meet the developer and provide platform suggestions or rating feedback.</p>
+                    </div>
+
+                    <div class="developer-layout-split">
+                        <!-- Left: Glassmorphic Developer Profile Card -->
+                        <div class="dev-glass-card">
+                            <div class="dev-card-header">
+                                <div class="dev-avatar">HP</div>
+                                <div class="dev-meta">
+                                    <h3>Himanshu Pathak</h3>
+                                    <span class="role-tag"><i class="fa-solid fa-graduation-cap"></i> B.Tech CSE
+                                        Student</span>
+                                </div>
+                            </div>
+
+                            <p class="dev-bio">
+                                An aspiring Computer Science and Engineering student passionate about crafting sleek,
+                                premium, performant, and responsive web applications for healthcare digitisation.
+                            </p>
+
+                            <div class="dev-skills-section">
+                                <h4>Skills & Technologies</h4>
+                                <div class="skills-grid-tags">
+                                    <span class="skill-tag">HTML5</span>
+                                    <span class="skill-tag">CSS Grid & Flexbox</span>
+                                    <span class="skill-tag">ES6 JavaScript</span>
+                                    <span class="skill-tag">Responsive UI/UX</span>
+                                    <span class="skill-tag">State Persistence</span>
+                                </div>
+                            </div>
+
+                            <hr class="dev-divider">
+
+                            <div class="dev-contact-details">
+                                <div class="contact-row">
+                                    <div class="contact-lbl"><i class="fa-solid fa-phone"></i> Phone:</div>
+                                    <div class="contact-val">
+                                        <span>+977 9766116969</span>
+                                        <button class="btn btn-outline btn-sm action-copy" id="btn-copy-phone"
+                                            data-copy="+917482822635" title="Copy Phone Number">
+                                            <i class="fa-solid fa-copy"></i> Copy
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="contact-row">
+                                    <div class="contact-lbl"><i class="fa-solid fa-envelope"></i> Email:</div>
+                                    <div class="contact-val">
+                                        <span class="email-text">himanshupathak2077@gmail.com</span>
+                                        <button class="btn btn-outline btn-sm action-copy" id="btn-copy-email"
+                                            data-copy="himanshupathak2077@gmail.com" title="Copy Email">
+                                            <i class="fa-solid fa-copy"></i> Copy
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="dev-divider">
+
+                            <div class="dev-meta-info">
+                                <div class="meta-row">
+                                    <span class="lbl">Software Version:</span>
+                                    <span class="val font-semibold">v1.0 (Stable)</span>
+                                </div>
+                                <div class="meta-row">
+                                    <span class="lbl">Last Updated:</span>
+                                    <span class="val" id="dev-last-updated">Jul 4, 2026</span>
+                                </div>
+                                <div class="meta-row">
+                                    <span class="lbl">Deployment Status:</span>
+                                    <span class="val text-success"><span class="pulse-dot"></span> Active</span>
+                                </div>
+                            </div>
+
+                            <div class="dev-social-buttons">
+                                <a href="https://github.com/himanshu2081" target="_blank" class="social-btn github"
+                                    aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+                                <a href="https://www.linkedin.com/in/himanshu-pathak-a44a172b5?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" class="social-btn linkedin"
+                                    aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                                <a href="https://mail.google.com/mail/u/0/#inbox" target="_blank" class="social-btn e-mail"
+                                    aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+                            </div>
+                        </div>
+
+                        <!-- Right: Feedback Form -->
+                        <div class="card feedback-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-comments"></i> Share Platform Feedback</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-desc-text">Your suggestions and reviews help improve clinical operations.
+                                    Please fill out your feedback report below.</p>
+
+                                <form id="feedback-form" novalidate>
+                                    <div class="form-group">
+                                        <label for="feedback-name">Your Full Name <span
+                                                class="required">*</span></label>
+                                        <input type="text" id="feedback-name" class="form-control"
+                                            placeholder="Enter your name" required>
+                                        <div class="invalid-feedback">Full Name is required.</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="feedback-email">Your Email / Contact Number  <span
+                                                class="required">*</span></label>
+                                        <input type="email" id="feedback-email" class="form-control"
+                                            placeholder="Enter email address" required>
+                                        <div class="invalid-feedback">A valid Email is required.</div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Platform Experience Rating <span class="required">*</span></label>
+                                        <div class="star-rating-container" id="feedback-rating-stars">
+                                            <input type="radio" name="rating" id="star-5" value="5" required>
+                                            <label for="star-5" title="5 stars"><i class="fa-solid fa-star"></i></label>
+                                            <input type="radio" name="rating" id="star-4" value="4">
+                                            <label for="star-4" title="4 stars"><i class="fa-solid fa-star"></i></label>
+                                            <input type="radio" name="rating" id="star-3" value="3">
+                                            <label for="star-3" title="3 stars"><i class="fa-solid fa-star"></i></label>
+                                            <input type="radio" name="rating" id="star-2" value="2">
+                                            <label for="star-2" title="2 stars"><i class="fa-solid fa-star"></i></label>
+                                            <input type="radio" name="rating" id="star-1" value="1">
+                                            <label for="star-1" title="1 star"><i class="fa-solid fa-star"></i></label>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="feedback-suggestions">Suggestions & Feedback Notes <span
+                                                class="required">*</span></label>
+                                        <textarea id="feedback-suggestions" class="form-control" rows="4"
+                                            placeholder="How was your kiosk booking or live queue tracking experience? Let us know your suggestions..."
+                                            required></textarea>
+                                        <div class="invalid-feedback">Suggestions details are required.</div>
+                                    </div>
+
+                                    <div class="form-actions" style="margin-top: 15px;">
+                                        <button type="submit" class="btn btn-primary btn-full">
+                                            <i class="fa-solid fa-paper-plane"></i> Submit Feedback Report
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Developer View Footer -->
+                    <div class="dev-footer-banner">
+                        <p>Developed by <span class="text-highlight font-semibold">Himanshu Pathak</span></p>
+                        <p class="role">B.Tech CSE Student</p>
+                    </div>
+
+                    <footer class="app-global-footer">
+                        <p>© 2026 ApexCare – Hospital & Queue Management System. All Rights Reserved.</p>
+                        <p>Designed and Developed by Himanshu Pathak.</p>
+                    </footer>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- PRINT TOKEN MODAL DIALOG -->
+    <div class="modal-overlay" id="token-print-modal">
+        <div class="modal-content token-ticket-container">
+            <button class="modal-close" id="token-modal-close" aria-label="Close Modal">&times;</button>
+            <div class="ticket-header">
+                <h2>ApexCare Health</h2>
+                <p>OPD Ticket & Queue Slip</p>
+                <div class="ticket-date-time" id="ticket-time">12:30 PM | 02-Jul-2026</div>
+            </div>
+
+            <div class="ticket-body">
+                <div class="ticket-number-label">TOKEN NUMBER</div>
+                <div class="ticket-number" id="ticket-token-val">CAR-001</div>
+
+                <div class="ticket-details">
+                    <div class="ticket-row">
+                        <span class="t-lbl">Patient:</span>
+                        <span class="t-val" id="ticket-patient-name">John Doe</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="t-lbl">Patient ID:</span>
+                        <span class="t-val" id="ticket-patient-id">PAT-1002</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="t-lbl">Department:</span>
+                        <span class="t-val" id="ticket-dept">Cardiology</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="t-lbl">Doctor:</span>
+                        <span class="t-val" id="ticket-doctor">Dr. Alex Rivera</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="t-lbl">Est. Wait:</span>
+                        <span class="t-val font-semibold text-primary" id="ticket-wait">~20 mins</span>
+                    </div>
+                </div>
+
+                <div class="ticket-barcodes">
+                    <div class="barcode-lines"></div>
+                    <p class="barcode-text">ApexCare Queue-ID #<span id="ticket-uid">23827-C</span></p>
+                </div>
+            </div>
+
+            <div class="ticket-footer">
+                <button class="btn btn-primary" id="btn-ticket-print-confirm"><i class="fa-solid fa-print"></i> Print
+                    Slip</button>
+                <button class="btn btn-outline" id="btn-ticket-cancel">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD DIAGNOSIS/RECORD MODAL -->
+    <div class="modal-overlay" id="add-record-modal">
+        <div class="modal-content modal-medium">
+            <button class="modal-close" id="record-modal-close" aria-label="Close Modal">&times;</button>
+            <h3 class="modal-title"><i class="fa-solid fa-file-medical"></i> Add Diagnosis Entry</h3>
+
+            <form id="add-record-form" novalidate>
+                <div class="form-group">
+                    <label for="record-doctor">Doctor Profile <span class="required">*</span></label>
+                    <select id="record-doctor" class="form-control" required>
+                        <!-- Dynamic list of doctors will be injected -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="record-diagnosis">Diagnosis Notes <span class="required">*</span></label>
+                    <textarea id="record-diagnosis" class="form-control" rows="3"
+                        placeholder="Enter findings, e.g. Hypertension, Seasonal Flu" required></textarea>
+                    <div class="invalid-feedback">Diagnosis is required.</div>
+                </div>
+                <div class="form-group">
+                    <label for="record-medicines">Prescribed Medicines <span class="required">*</span></label>
+                    <input type="text" id="record-medicines" class="form-control"
+                        placeholder="e.g. Paracetamol 500mg (1-0-1), Amlodipine 5mg (0-0-1)" required>
+                    <div class="invalid-feedback">Medicines are required.</div>
+                </div>
+                <div class="form-group">
+                    <label for="record-reports">Diagnostic Reports & Lab Tests</label>
+                    <input type="text" id="record-reports" class="form-control"
+                        placeholder="e.g. Blood Test, Chest X-Ray (Optional)">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" id="btn-record-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER (Bottom Right) -->
+    <div class="toast-container" id="toast-container">
+        <!-- Toast popups dynamically generated by JS -->
+    </div>
+
+    <!-- FLOATING AI MEDICAL CHATBOT WIDGET -->
+    <div class="chatbot-container" id="chatbot-container">
+        <!-- Floating trigger button -->
+        <button class="chatbot-trigger" id="chatbot-trigger" aria-label="Open Medical Chatbot">
+            <i class="fa-solid fa-robot"></i>
+            <span class="chatbot-trigger-tooltip">CareBot Online</span>
+        </button>
+
+        <!-- Chatbot Window -->
+        <div class="chatbot-window" id="chatbot-window">
+            <div class="chatbot-header">
+                <div class="chatbot-header-info">
+                    <i class="fa-solid fa-user-nurse"></i>
+                    <div>
+                        <h4>CareBot AI</h4>
+                        <span>24/7 Virtual Assistant</span>
+                    </div>
+                </div>
+                <button class="chatbot-close-btn" id="chatbot-close-btn" aria-label="Close Chat">&times;</button>
+            </div>
+            <div class="chatbot-messages" id="chatbot-messages">
+                <!-- Welcome messages will be injected dynamically -->
+            </div>
+            <div class="chatbot-input-area">
+                <input type="text" id="chatbot-input" placeholder="Ask about symptoms or bookings...">
+                <button id="chatbot-send-btn" aria-label="Send message"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIGITAL PRESCRIPTION & INVOICE MODAL -->
+    <div class="modal-overlay" id="invoice-modal">
+        <div class="modal-content invoice-modal-container" style="max-width: 480px; padding: 25px; border-radius: 16px; background-color: #FFFFFF;">
+            <button class="modal-close" id="invoice-modal-close" aria-label="Close Modal">&times;</button>
+            <div class="invoice-header text-center" style="border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 15px;">
+                <h2 style="font-size: 1.4rem; color: var(--dark-blue); font-weight: 800;">ApexCare Hospital Billing</h2>
+                <p style="font-size: 0.75rem; color: var(--text-muted);">Consultation Prescription Invoice</p>
+                <div class="invoice-date-time" id="invoice-date-time-val" style="font-size: 0.72rem; color: var(--text-muted); font-family: monospace; margin-top: 4px;">12:35 PM | 04-Jul-2026</div>
+            </div>
+
+            <div class="invoice-body" style="font-size: 0.82rem;">
+                <div class="invoice-section" style="margin-bottom: 15px;">
+                    <h4 style="font-size: 0.85rem; color: var(--primary); font-weight: 700; margin-bottom: 6px; border-bottom: 1px dashed var(--border); padding-bottom: 4px;">1. Patient Demographics</h4>
+                    <div class="invoice-meta-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div><strong>Patient:</strong> <span id="inv-patient-name">John Doe</span></div>
+                        <div><strong>Patient ID:</strong> <span id="inv-patient-id">PAT-1002</span></div>
+                        <div><strong>Doctor:</strong> <span id="inv-patient-doctor">Dr. Alex Rivera</span></div>
+                        <div><strong>Specialty:</strong> <span id="inv-patient-dept">Cardiology</span></div>
+                    </div>
+                </div>
+
+                <div class="invoice-section" style="margin-bottom: 15px;">
+                    <h4 style="font-size: 0.85rem; color: var(--primary); font-weight: 700; margin-bottom: 6px; border-bottom: 1px dashed var(--border); padding-bottom: 4px;">2. Prescription Log Findings</h4>
+                    <div class="prescription-box" style="background-color: #F8FAFC; border: 1px solid var(--border); padding: 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 6px;">
+                        <div>
+                            <strong>Diagnosis:</strong> <span id="inv-prescription-diagnosis">Hypertension</span>
+                        </div>
+                        <div>
+                            <strong>Medicines:</strong> <span id="inv-prescription-meds" class="text-primary" style="font-weight: 600;">Lisinopril 10mg (1-0-0)</span>
+                        </div>
+                        <div id="inv-prescription-labs-row">
+                            <strong>Lab Tests:</strong> <span id="inv-prescription-labs">Complete Blood Count</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="invoice-section" style="margin-bottom: 15px;">
+                    <h4 style="font-size: 0.85rem; color: var(--primary); font-weight: 700; margin-bottom: 6px; border-bottom: 1px dashed var(--border); padding-bottom: 4px;">3. Consultation Invoice Fee</h4>
+                    <table class="invoice-table" style="width: 100%; border-collapse: collapse; margin-top: 6px;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border); font-size: 0.78rem; color: var(--text-muted);">
+                                <th style="text-align: left; padding: 4px 0;">Item Description</th>
+                                <th style="text-align: right; padding: 4px 0;">Price (INR)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 6px 0;">Consultation Fee</td>
+                                <td style="text-align: right; padding: 6px 0;" id="inv-fee-consult">₹500.00</td>
+                            </tr>
+                            <tr id="inv-labs-row">
+                                <td style="padding: 6px 0;">Lab Test Fees</td>
+                                <td style="text-align: right; padding: 6px 0;" id="inv-fee-labs">₹350.00</td>
+                            </tr>
+                            <tr style="border-bottom: 1px dashed var(--border);">
+                                <td style="padding: 6px 0; color: var(--text-muted);">GST Clinic Service Tax (18%)</td>
+                                <td style="text-align: right; padding: 6px 0; color: var(--text-muted);" id="inv-fee-tax">₹153.00</td>
+                            </tr>
+                            <tr class="invoice-total-row" style="font-weight: 800; font-size: 0.95rem; color: var(--dark-blue);">
+                                <td style="padding: 10px 0 4px 0;">Grand Total Amount Due</td>
+                                <td style="text-align: right; padding: 10px 0 4px 0;" id="inv-fee-total">₹1003.00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- QR payment and pay button -->
+                <div class="invoice-payment-section text-center" id="invoice-payment-pane" style="margin-top: 20px; border-top: 2px solid var(--border); padding-top: 15px;">
+                    <p style="font-size: 0.78rem; font-weight: 700; color: var(--dark-blue); margin-bottom: 10px;">Scan QR to Pay with any UPI App (GPay / PhonePe / Paytm)</p>
+                    <div class="upi-qr-box" style="display: flex; justify-content: center; margin-bottom: 15px;">
+                        <div class="qr-code-mock" style="width: 110px; height: 110px; border: 1px solid var(--border); border-radius: 8px; padding: 8px; position: relative; background: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.02);">
+                            <i class="fa-solid fa-qrcode" style="font-size: 5rem; color: #1E293B; opacity: 0.85;"></i>
+                            <div style="position: absolute; width: 22px; height: 22px; background: white; border-radius: 4px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                                <i class="fa-solid fa-building-columns" style="font-size: 0.72rem; color: var(--primary);"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-success btn-full" id="btn-pay-invoice" style="display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700;">
+                        <i class="fa-solid fa-credit-card"></i> Pay Consultation Fee Now
+                    </button>
+                </div>
+
+                <div class="invoice-payment-success text-center hidden" id="invoice-payment-success" style="margin-top: 20px; border-top: 2px solid var(--border); padding-top: 15px;">
+                    <i class="fa-solid fa-circle-check large-icon text-success" style="font-size: 3rem; margin-bottom: 10px;"></i>
+                    <h3 class="text-success" style="font-weight: 700; font-size: 1.1rem; margin-bottom: 4px;">Payment Received Successfully</h3>
+                    <p style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 15px;">OPD Invoice EMR ID #<span id="inv-paid-uid" style="font-family: monospace; font-weight: 700; color: var(--dark-blue);">23827-C</span> is archived in patient charts.</p>
+                    <button class="btn btn-outline btn-full" id="btn-download-prescription" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i class="fa-solid fa-file-arrow-down"></i> Save Prescription Receipt Slip
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script File -->
+    <script src="script.js"></script>
+</body>
+
+</html>
